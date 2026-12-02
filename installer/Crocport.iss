@@ -66,7 +66,6 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
-Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: ShouldLaunchAfterUpdate
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\Crocport"
@@ -102,31 +101,50 @@ begin
   Result := RemoveQuotes(s);
 end;
 
-var
-  LaunchAfterUpdate: Boolean;
-
-function ShouldLaunchAfterUpdate(): Boolean;
+procedure RemoveOldFolder(dir: String);
+var code: Integer;
 begin
-  Result := LaunchAfterUpdate;
+  if not FileExists(dir + '\CrocDrop.exe') then Exit;
+  DelTree(dir, True, True, True);
+  if FileExists(dir + '\CrocDrop.exe') then
+    ShellExec('runas', ExpandConstant('{cmd}'), '/c rmdir /s /q "' + dir + '"', '', SW_HIDE, ewWaitUntilTerminated, code);
+end;
+
+procedure RemoveOldCrocDrop();
+var u: String; code: Integer;
+begin
+  u := OldUninstallString();
+  if u <> '' then
+    ShellExec('runas', u, '/VERYSILENT /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, code);
+  { The old app may be a plain copy with no uninstaller, so remove known folders too. }
+  RemoveOldFolder(ExpandConstant('{commonpf}\CrocDrop'));
+  RemoveOldFolder(ExpandConstant('{commonpf32}\CrocDrop'));
+  RemoveOldFolder(ExpandConstant('{localappdata}\Programs\CrocDrop'));
+end;
+
+function OldAppPresent(): Boolean;
+begin
+  Result := (OldUninstallString() <> '')
+    or FileExists(ExpandConstant('{commonpf}\CrocDrop\CrocDrop.exe'))
+    or FileExists(ExpandConstant('{commonpf32}\CrocDrop\CrocDrop.exe'))
+    or FileExists(ExpandConstant('{localappdata}\Programs\CrocDrop\CrocDrop.exe'));
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
-var u: String; code: Integer;
+var code: Integer;
 begin
   if CurStep = ssPostInstall then
   begin
-    u := OldUninstallString();
     if WizardSilent then
     begin
-      { Update started from the old CrocDrop updater: replace it and open Crocport. }
-      if u <> '' then
-        ShellExec('runas', u, '/VERYSILENT /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, code);
-      LaunchAfterUpdate := True;
+      { Started by the old CrocDrop updater: replace it, then open Crocport. }
+      RemoveOldCrocDrop();
+      Exec(ExpandConstant('{app}\{#MyAppExeName}'), '', ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, code);
     end
-    else if u <> '' then
+    else if OldAppPresent() then
       if MsgBox('The old Python-based CrocDrop is still installed. Crocport replaces it.' + #13#10 + #13#10 +
                 'Remove CrocDrop now? Your profiles and history are kept and can be imported from Crocport > Profile.', mbConfirmation, MB_YESNO) = IDYES then
-        ShellExec('runas', u, '/VERYSILENT /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, code);
+        RemoveOldCrocDrop();
   end;
 end;
 
@@ -137,3 +155,4 @@ begin
       if MsgBox('Also delete your Crocport profiles, history and settings?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
         DelTree(ExpandConstant('{userappdata}\Crocport'), True, True, True);
 end;
+

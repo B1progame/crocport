@@ -58,10 +58,12 @@ pub async fn version_of(path: &Path) -> String {
                 String::from_utf8_lossy(&out.stdout),
                 String::from_utf8_lossy(&out.stderr)
             );
+            // croc prints "croc version 11.6.8" (some builds add a "v").
             text.split_whitespace()
-                .find(|w| w.starts_with('v') && w.chars().nth(1).map_or(false, |c| c.is_ascii_digit()))
-                .unwrap_or("")
-                .to_string()
+                .map(|w| w.trim_start_matches('v'))
+                .find(|w| w.contains('.') && w.chars().next().map_or(false, |c| c.is_ascii_digit()))
+                .map(|w| format!("v{w}"))
+                .unwrap_or_default()
         }
         _ => String::new(),
     }

@@ -66,6 +66,8 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait; Check: ShouldLaunchAfterUpdate
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\Crocport"
 
@@ -100,16 +102,31 @@ begin
   Result := RemoveQuotes(s);
 end;
 
+var
+  LaunchAfterUpdate: Boolean;
+
+function ShouldLaunchAfterUpdate(): Boolean;
+begin
+  Result := LaunchAfterUpdate;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var u: String; code: Integer;
 begin
-  if (CurStep = ssPostInstall) and not WizardSilent then
+  if CurStep = ssPostInstall then
   begin
     u := OldUninstallString();
-    if u <> '' then
+    if WizardSilent then
+    begin
+      { Update started from the old CrocDrop updater: replace it and open Crocport. }
+      if u <> '' then
+        ShellExec('runas', u, '/VERYSILENT /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, code);
+      LaunchAfterUpdate := True;
+    end
+    else if u <> '' then
       if MsgBox('The old Python-based CrocDrop is still installed. Crocport replaces it.' + #13#10 + #13#10 +
                 'Remove CrocDrop now? Your profiles and history are kept and can be imported from Crocport > Profile.', mbConfirmation, MB_YESNO) = IDYES then
-        Exec(u, '/VERYSILENT /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, code);
+        ShellExec('runas', u, '/VERYSILENT /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, code);
   end;
 end;
 

@@ -121,7 +121,7 @@ There are a few hidden things in the app. Try clicking the logo, typing a certai
 
 ## Coming from CrocDrop
 
-The Python version lives on in the git history and is tagged [`python-final`](https://github.com/B1progame/crocport/tree/python-final). From now on there is only the Rust version. The old in-app updater finds Crocport releases automatically.
+The Python version lives on in the git history and is browsable at [commit `ccb9195`](https://github.com/B1progame/crocport/tree/ccb9195). From now on there is only the Rust version. The old in-app updater finds Crocport releases automatically.
 
 ## About
 

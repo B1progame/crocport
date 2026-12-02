@@ -25,7 +25,6 @@ regex-lite = "0.1"
 
 [profile.release]
 opt-level = "s"
-trim-paths = "all"
 lto = true
 codegen-units = 1
 panic = "abort"

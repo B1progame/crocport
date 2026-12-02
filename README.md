@@ -1,137 +1,132 @@
-# CrocDrop
+<div align="center">
 
-CrocDrop is a Windows-first desktop GUI for the official [`schollz/croc`](https://github.com/schollz/croc) file transfer tool.
+<img src="docs/logo.svg" width="112" alt="Crocport logo">
 
-Author: `B1progame`
+# Crocport
 
-## What This Project Does
+**Send anything to anyone. Fast, private, beautiful.**
 
-- Uses **only** croc as transfer backend.
-- Provides a modern PySide6 GUI with pages for Home, Send, Receive, Transfers, Devices, Logs, Settings, Debug, and About.
-- Detects existing croc binary or downloads official release assets from GitHub releases.
-- Captures transfer output, stores history, and exposes logs/diagnostics.
-- Includes local self-test flow (sender + receiver on same machine) and dual-instance launch helper.
+A native desktop app for [croc](https://github.com/schollz/croc) built with Rust. No accounts, no cloud, end-to-end encrypted.
 
-## Architecture Summary
+![Rust](https://img.shields.io/badge/Rust-native-f74c00?style=flat-square&logo=rust&logoColor=white)
+![Tauri](https://img.shields.io/badge/Tauri-v2-24c8db?style=flat-square)
+![Installer](https://img.shields.io/badge/installer-4_MB-36e2a8?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-8f7bff?style=flat-square)
 
-- `ui/`: desktop interface (sidebar shell + page modules)
-- `services/`: backend logic and orchestration
-  - `croc_manager.py`: official binary detection/download/version/process launch
-  - `transfer_parser.py`: output parsing (isolated for version drift)
-  - `transfer_service.py`: runtime process lifecycle + history updates
-  - `debug_service.py`: self-test, dual-instance launch, diagnostics
-  - `settings_service.py`, `history_service.py`, `log_service.py`
-- `models/`: typed dataclasses (settings, transfer records, croc state)
-- `storage/`: JSON persistence
-- `utils/`: app dirs, hashing, platform mapping
+<br>
 
-## Croc Integration Model
+<img src="docs/home.jpg" width="820" alt="Crocport home screen">
 
-CrocDrop shells out to the croc binary as a managed subprocess:
+</div>
 
-- Send: `croc [relay args] send <file(s)/folder(s)>`
-- Receive: `croc [relay args] --yes [--overwrite] --out <destination> <code>`
-- Version check: `croc --version`
+<br>
 
-Notes:
-- Parser logic is best-effort and intentionally isolated in `services/transfer_parser.py` because CLI text output can vary across croc versions.
-- Collision modes (`ask/rename/overwrite-disabled/skip`) are represented in UI; behavior depends on croc CLI prompts and flags in the installed version.
+## Why Crocport
 
-## Official Binary Source Rules
+Crocport is the successor to **CrocDrop**. The Python version proved the idea. This one rebuilds it from scratch in Rust with a completely new design.
 
-Auto-download path is pinned to official release channels:
+| | CrocDrop (Python) | **Crocport (Rust)** |
+|---|---|---|
+| Installer | ~100 MB bundled runtime | **4 MB** |
+| Startup | seconds | **instant** |
+| Source | ~8,600 lines | **~2,700 lines** |
+| Folders | spawned an external 7-Zip | **built-in packing**, no helper tools |
+| Design | one dark Qt skin | **5 themes**, any accent, real acrylic |
+| Profiles | a name | **real profiles**, each with its own look, folder, people and history |
+| Updates | app only | **app and the croc engine** |
 
-- Metadata endpoint: `https://api.github.com/repos/schollz/croc/releases/latest`
-- Asset URLs must start with: `https://github.com/schollz/croc/releases/download/`
+## Features
 
-If download fails or is disabled, users can select a manual croc binary path in Settings.
+- **Drag, drop, done.** Drop files or folders anywhere in the window and get a short code.
+- **Fast folders.** Many small files are packed into one stream automatically, then unpacked on arrival.
+- **Live transfers.** Animated progress, speed graph, time left and a step tracker.
+- **Real profiles.** Display name, handle, avatar (gradient or your photo), download folder, theme and accent. Switch in one click.
+- **People.** Senders are remembered from the handle in the code. Mark trusted ones.
+- **Always current.** Crocport checks for new releases of itself and of croc, verifies checksums and updates in place.
+- **Self-test.** One button sends a file through the relay to your own PC and confirms it arrives intact.
+- **Private by design.** Everything stays on your PC. Codes are single-use.
 
-## Run (Dev)
+## Themes
 
-1. Create venv and install deps:
+Five themes, eight accents plus a custom colour picker. Appearance is saved per profile.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
+| Obsidian | Graphite | Paper | Acrylic | Aurora |
+|---|---|---|---|---|
+| Solid, deep black | Solid, soft grey | Solid, bright | See-through desktop | Glass over a glow |
 
-2. Start app:
+<table>
+<tr>
+<td><img src="docs/sending-aurora.jpg" alt="Sending with Aurora theme"></td>
+<td><img src="docs/profile-acrylic.jpg" alt="Profile page with Acrylic theme"></td>
+</tr>
+<tr>
+<td align="center"><sub>Live send, Aurora</sub></td>
+<td align="center"><sub>Profile, Acrylic</sub></td>
+</tr>
+</table>
 
-```powershell
-python main.py
-```
+<img src="docs/activity-paper.jpg" width="820" alt="Activity in the Paper theme">
 
-3. Optional second debug instance:
+## Install
 
-```powershell
-python main.py --debug-peer
-```
+Download **Crocport-Setup-2.0.0.exe** from the [Releases](https://github.com/B1progame/crocport/releases) page and run it. If the old CrocDrop is installed, the setup offers to remove it. Your profiles can be imported from **Profile → Import from CrocDrop**.
 
-Startup diagnostics are written to `%APPDATA%\CrocDrop\Logs\startup.log`. The log captures process context, bootstrap phases, main window show, and the deferred croc status check without interrupting the UI.
+Requires Windows 10 or 11. The Edge WebView2 runtime is built into Windows 11.
 
-## Packaging (single app install target)
+## Use it
 
-Example with PyInstaller:
+**Send:** drop something into the window, press *Create code & send*, share the code.
+**Receive:** paste the code, press *Receive*.
+Both sides can run Crocport or the plain `croc` command line.
 
-```powershell
-pip install pyinstaller
-pyinstaller --noconfirm --clean CrocDrop.spec
-```
-
-Distribute the generated `dist\CrocDrop` folder (or build an installer around it).
-
-## Inno Setup Installer
-
-This repo includes a ready Inno Setup script:
-
-- `installer/CrocDrop.iss`
-
-Manual flow:
-
-1. Build `dist\CrocDrop` with PyInstaller.
-2. Open `installer/CrocDrop.iss` in Inno Setup 6.
-3. Build the installer.
-4. Output is written to `installer_output\`.
-
-Automated flow (PowerShell):
+## Build from source
 
 ```powershell
-.\installer\build_installer.ps1 -Version 1.3.1
+cargo build --release
 ```
 
-## Publish Release (No Manual Asset Upload)
-
-After building the installer, publish/update the GitHub release and upload the `.exe` asset automatically.
-
-Prerequisite:
-- Set `GITHUB_TOKEN` (PAT with `repo` scope).
-
-PowerShell:
+The exe lands in `target\release\crocport.exe`. Build the installer with [Inno Setup](https://jrsoftware.org/isinfo.php):
 
 ```powershell
-.\installer\publish_release.ps1 -Version 1.3.1
+python tools\make_icons.py
+python tools\make_installer_art.py
+ISCC installer\Crocport.iss
 ```
 
-Batch (uses version from `app/version.py` if omitted):
+If you build to another folder, pass it with `ISCC /DSourceExe="C:\path\crocport.exe" installer\Crocport.iss`.
 
-```bat
-installer\publish_release.bat
+Preview the interface in a browser without building Rust (uses a mock backend):
+
+```powershell
+python tools\serve.py
+# open http://localhost:5199/index.html#page=home
+# options: #theme=aurora&accent=ff7cc5&page=settings&act=sending
 ```
 
-## Key Safety Constraints in App
+## Under the hood
 
-- No automatic firewall changes.
-- No permanent background services.
-- Failed/canceled transfers are never marked successful.
-- Logs and diagnostics include exact croc binary path/version.
-- Security guarantees are not overstated; app defers protocol claims to croc itself.
+```
+src/
+  main.rs       commands, app state, window effects
+  croc.rs       find / verify / download / update the croc binary
+  transfer.rs   send and receive engine, progress parsing, packing
+  store.rs      settings, profiles, history (JSON)
+  update.rs     in-app updates from GitHub releases
+ui/             plain HTML, CSS and JS. No framework, no build step.
+```
 
-## Project Files
+## Secrets
 
-See full structure in `DEVELOPER_NOTES.md`.
+There are a few hidden things in the app. Try clicking the logo, typing a certain reptile, or an old console cheat code. Good luck.
+
+## Coming from CrocDrop
+
+The Python version lives on in the git history and is tagged [`python-final`](https://github.com/B1progame/crocport/tree/python-final). From now on there is only the Rust version. The old in-app updater finds Crocport releases automatically.
+
+## About
+
+Made by **B1progame**, aka **BENJI**. Find me on [GitHub](https://github.com/B1progame).
 
 ## License
 
-This project is licensed under the MIT License.
-See [`LICENSE`](LICENSE) for terms (including no warranty / no liability clause).
+MIT. Built by [B1progame](https://github.com/B1progame). Powered by [croc](https://github.com/schollz/croc) by Zack Scholl.

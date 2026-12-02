@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="obsidian">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crocport</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></linearGradient>
+    <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".34"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36e2a8"/><stop offset="1" stop-color="#2a7fff"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="splash" id="splash">
+  <div class="stack">
+    <svg class="lg" viewBox="0 0 256 256">
+      <rect class="tile" width="256" height="256" rx="58"/>
+      <path class="jaw" d="M166.1 93.5 A56 56 0 1 0 166.1 162.5"/>
+      <circle class="pk" cx="190" cy="128" r="12"/>
+    </svg>
+    <h1 id="splash-word"></h1>
+    <div class="ln"><i></i></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="titlebar" data-tauri-drag-region>
+    <div class="brand"><img src="logo.svg" alt=""><span>Crocport</span></div>
+    <div class="spacer" data-tauri-drag-region></div>
+    <div class="wc">
+      <button data-act="win-min" aria-label="Minimize"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M1 5.5h9" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button data-act="win-max" aria-label="Maximize"><svg width="11" height="11" viewBox="0 0 11 11"><rect x="1.5" y="1.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="x" data-act="win-close" aria-label="Close"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M1.5 1.5l8 8m0-8l-8 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+  <div class="main">
+    <aside class="side" id="side"></aside>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script src="mock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+[package]
+name = "crocport"
+version = "2.0.0"
+description = "Crocport - fast, beautiful file transfer on top of croc"
+authors = ["B1progame"]
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["process", "io-util", "time", "sync", "rt-multi-thread", "macros", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
+rand = "0.8"
+dirs = "5"
+walkdir = "2"
+regex-lite = "0.1"
+
+[profile.release]
+opt-level = "s"
+trim-paths = "all"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
